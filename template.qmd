@@ -1,0 +1,120 @@
+---
+title: "Task1"
+author: "Oleksandr Zinov"
+date: "10/27/2024"
+format:
+  html:
+    embed-resources: true
+editor: source
+---
+
+## Question 1: City Data Structures
+
+Demonstrating R data types and structures using data for Chernivtsi.
+
+```{r}
+### ---------------------------------------
+### Task 1.1 – Atomic Types
+### ---------------------------------------
+
+
+population <- 264000      
+avg_temp <- 9.3           
+area_km2 <- 153.0         
+rating <- 4.6             
+
+num_districts <- 3L       
+num_universities <- 5L    
+num_parks <- 12L          
+
+has_river <- TRUE         
+is_regional_center <- TRUE
+
+city_name <- "Chernivtsi"
+region <- "Chernivtsi Oblast"
+category <- "Regional Center"
+
+cat(city_name, "is a", category, "in", region,
+    "with population of", population, 
+    "people and average temperature of", avg_temp, "°C.\n")
+
+### ---------------------------------------
+### Task 1.2 – Vectors
+### ---------------------------------------
+
+numeric_vector <- c(population, avg_temp, area_km2, rating,
+                    num_districts, num_universities, num_parks)
+
+sequence_vector <- seq(20, 100, 10)
+
+set.seed(123) 
+logical_vector <- sample(c(TRUE, FALSE), 10, replace = TRUE)
+
+print(numeric_vector)
+print(sequence_vector)
+print(logical_vector)
+
+### ---------------------------------------
+### Task 1.3 – Matrix
+### ---------------------------------------
+
+city_matrix <- matrix(sample(-50:50, 9), nrow = 3, ncol = 3)
+
+dimnames(city_matrix) <- list(
+  c("Chernivtsi", "Kolomyia", "Ivano-Frankivsk"), 
+  c("Culture", "Economy", "Ecology")              
+)
+
+print(city_matrix)
+
+print(rowMeans(city_matrix))
+print(colMeans(city_matrix))
+
+### ---------------------------------------
+### Task 1.4 – List
+### ---------------------------------------
+
+city_list <- list(
+  name = city_name,
+  numeric_values = numeric_vector,
+  sequence = sequence_vector,
+  logicals = logical_vector,
+  matrix = city_matrix,
+  description = "Chernivtsi is a beautiful cultural and educational center in western Ukraine, known for its architecture and the Chernivtsi University."
+)
+
+print(city_list)
+
+### ---------------------------------------
+### Task 1.5 – Factor
+### ---------------------------------------
+
+district_levels <- factor(c("high", "medium", "medium", "high", "low", "medium"))
+
+print(table(district_levels))
+
+### ---------------------------------------
+### Task 1.6 – Data Frame 
+### ---------------------------------------
+
+city_places <- data.frame(
+  PlaceName = c("University", "Central Park", "Drama Theater", "Main Square", "Muzeum Kobylyanskoi"),
+  AnnualVisitors = c(150000, 80000, 60000, 120000, 40000),
+  IsFree = c(FALSE, TRUE, FALSE, TRUE, TRUE),
+  PopularityLevel = factor(c("high", "medium", "medium", "high", "low")) 
+)
+
+str(city_places)
+summary(city_places)
+
+city_places$VisitorsPerDay <- round(city_places$AnnualVisitors / 365, 1)
+
+print(city_places)
+```
+
+
+
+
+```{r}
+
+```
