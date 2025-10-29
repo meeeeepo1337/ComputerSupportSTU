@@ -1,5 +1,5 @@
 ---
-title: "Task1"
+title: "(Chernivtsi)"
 author: "Oleksandr Zinov"
 date: "10/27/2024"
 format:
@@ -8,113 +8,122 @@ format:
 editor: source
 ---
 
-## Question 1: City Data Structures
+## Question 1: Exploring Atomic Data Types
 
-Demonstrating R data types and structures using data for Chernivtsi.
+### Description
+
 
 ```{r}
-### ---------------------------------------
-### Task 1.1 – Atomic Types
-### ---------------------------------------
+# 1. Double 
+chernivtsi_avg_temp <- 8.6
+chernivtsi_area_sqkm <- 153.3
+chernivtsi_elevation_m <- 240.0
+chernivtsi_growth_rate <- -0.005
 
 
-population <- 264000      
-avg_temp <- 9.3           
-area_km2 <- 153.0         
-rating <- 4.6             
 
-num_districts <- 3L       
-num_universities <- 5L    
-num_parks <- 12L          
 
-has_river <- TRUE         
-is_regional_center <- TRUE
+# 2. Int
+chernivtsi_population <- 26547
+chernivtsi_districts_count <- 3L
+chernivtsi_first_mention_year <- as.integer 1408
 
+# 3. Log
+is_unesco_site_present <- TRUE
+has_sea_access <- FALSE
+
+
+# 4. Ch
 city_name <- "Chernivtsi"
-region <- "Chernivtsi Oblast"
-category <- "Regional Center"
+city_region <- "Chernivtsi Oblast"
+main_river <- "Prut"
+cat(city_name, "was first mentioned in", chernivtsi_first_mention_year, 
+    "with an average annual temperature of", chernivtsi_avg_temp, "°C, and its UNESCO status is",  is_unesco_site_present, ".\n")
+#1.2 vector
 
-cat(city_name, "is a", category, "in", region,
-    "with population of", population, 
-    "people and average temperature of", avg_temp, "°C.\n")
 
-### ---------------------------------------
-### Task 1.2 – Vectors
-### ---------------------------------------
+combined_numeric_vector <- c(
+  Avg_temp = chernivtsi_avg_temp, 
+  Population = chernivtsi_population, 
+  Area = chernivtsi_area_sqkm, 
+  "3l" = chernivtsi_districts_count  
+)
+print(combined_numeric_vector)
 
-numeric_vector <- c(population, avg_temp, area_km2, rating,
-                    num_districts, num_universities, num_parks)
 
-sequence_vector <- seq(20, 100, 10)
-
-set.seed(123) 
-logical_vector <- sample(c(TRUE, FALSE), 10, replace = TRUE)
-
-print(numeric_vector)
+sequence_vector <- seq(from = 1, to = 50, by = 7)
 print(sequence_vector)
+
+
+set.seed(7)
+logical_vector <- sample(c(TRUE, FALSE), size = 10, replace = TRUE)
 print(logical_vector)
 
-### ---------------------------------------
-### Task 1.3 – Matrix
-### ---------------------------------------
+#1.3 matrix
 
-city_matrix <- matrix(sample(-50:50, 9), nrow = 3, ncol = 3)
+matrix_data <- sample(-50:50, size = 9, replace = TRUE)
+chernivtsi_matrix <- matrix(data = matrix_data, nrow = 3, ncol = 3, byrow = FALSE)
+row_names <- c("Area (sqkm)", "Population (k)", "Elevation (m)")
+col_names <- c("Historical_data", "Current_data", "Projection")
+dimnames(chernivtsi_matrix) <- list(row_names, col_names)
+print(chernivtsi_matrix)
+#1.4 list
 
-dimnames(city_matrix) <- list(
-  c("Chernivtsi", "Kolomyia", "Ivano-Frankivsk"), 
-  c("Culture", "Economy", "Ecology")              
+
+chernivtsi_data_list <- list(
+  Name = city_name,
+  Avg_Temperature = chernivtsi_avg_temp,
+  UNESCO_Status = is_unesco_site_present,
+  Numeric_Stats = combined_numeric_vector,
+  Logic_Flags = logical_vector,
+  Matrix_Projections = chernivtsi_matrix
+  )
+print(chernivtsi_data_list)
+#1.5 factor
+
+
+infrastructure_data <- c("Medium", "High", "Low", "Medium", "High")
+
+infrastructure_factor <- factor(
+  infrastructure_data,
+  levels = c("Low", "Medium", "High"),
+  ordered = TRUE
 )
 
-print(city_matrix)
 
-print(rowMeans(city_matrix))
-print(colMeans(city_matrix))
+print(infrastructure_factor)
 
-### ---------------------------------------
-### Task 1.4 – List
-### ---------------------------------------
 
-city_list <- list(
-  name = city_name,
-  numeric_values = numeric_vector,
-  sequence = sequence_vector,
-  logicals = logical_vector,
-  matrix = city_matrix,
-  description = "Chernivtsi is a beautiful cultural and educational center in western Ukraine, known for its architecture and the Chernivtsi University."
+category_counts <- table(infrastructure_factor)
+print(category_counts)
+#1.6 data frame
+Cities <- c("Chernivtsi", "Kyiv", "Lviv", "Odesa", "Kharkiv", "Dnipr")
+Populations_k <- as.integer(c(265, 2950, 720, 1017, 1430, 980))
+Area_sqkm <- c(153.3, 839.0, 182.0, 237.0, 350.0, 405.0)
+Is_Regional_Center <- c(TRUE, TRUE, TRUE, TRUE, TRUE, TRUE)
+Has_River <- c(TRUE, TRUE, TRUE, FALSE, TRUE, TRUE)
+
+cities_comparison_df <- data.frame(
+  City_Name = Cities,
+  Population_k = Populations_k,
+  Area_sqkm = Area_sqkm,
+  Is_Reg_Center = Is_Regional_Center,
+  Has_Major_River = Has_River
 )
 
-print(city_list)
-
-### ---------------------------------------
-### Task 1.5 – Factor
-### ---------------------------------------
-
-district_levels <- factor(c("high", "medium", "medium", "high", "low", "medium"))
-
-print(table(district_levels))
-
-### ---------------------------------------
-### Task 1.6 – Data Frame 
-### ---------------------------------------
-
-city_places <- data.frame(
-  PlaceName = c("University", "Central Park", "Drama Theater", "Main Square", "Muzeum Kobylyanskoi"),
-  AnnualVisitors = c(150000, 80000, 60000, 120000, 40000),
-  IsFree = c(FALSE, TRUE, FALSE, TRUE, TRUE),
-  PopularityLevel = factor(c("high", "medium", "medium", "high", "low")) 
-)
-
-str(city_places)
-summary(city_places)
-
-city_places$VisitorsPerDay <- round(city_places$AnnualVisitors / 365, 1)
-
-print(city_places)
-```
 
 
 
 
-```{r}
+cities_comparison_df$Density_per_sqkm <- cities_comparison_df$Population_k / cities_comparison_df$Area_sqkm
 
-```
+print("\nFinal Data Frame:")
+print(cities_comparison_df)
+
+print("\nStructure (str()):")
+str(cities_comparison_df)
+
+print("\nSummary (summary()):")
+summary(cities_comparison_df)
+
+
