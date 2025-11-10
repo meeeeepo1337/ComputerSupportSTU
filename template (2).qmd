@@ -1,0 +1,157 @@
+---
+title: "(Chernivtsi)"
+author: "Oleksandr Zinov"
+date: "10/27/2024"
+format:
+  html:
+    embed-resources: true
+editor: source
+---
+
+## Question 1: Exploring Atomic Data Types
+
+### Description
+
+
+```{r}
+# 1. Double 
+chernivtsi_avg_temp <- 8.6
+chernivtsi_area_sqkm <- 153.3
+chernivtsi_elevation_m <- 240.0
+chernivtsi_growth_rate <- -0.005
+
+# 2. Int
+chernivtsi_population <- 265470 
+chernivtsi_districts_count <- 3L
+chernivtsi_first_mention_year <- as.integer(1408)
+
+# 3. Log
+is_unesco_site_present <- TRUE
+has_sea_access <- FALSE
+
+# 4. Ch
+city_name <- "Chernivtsi"
+city_region <- "Chernivtsi Oblast"
+main_river <- "Prut"
+cat(city_name, "was first mentioned in", chernivtsi_first_mention_year, 
+    "with an average annual temperature of", chernivtsi_avg_temp, "°C, and its UNESCO status is", is_unesco_site_present, ".\n")
+
+# 1.2 vector
+combined_numeric_vector <- c(
+  Avg_temp = chernivtsi_avg_temp, 
+  Population = chernivtsi_population, 
+  Area = chernivtsi_area_sqkm, 
+  Districts = chernivtsi_districts_count
+)
+print(combined_numeric_vector)
+
+sequence_vector <- seq(from = 1, to = 50, by = 7)
+print(sequence_vector)
+
+set.seed(7)
+logical_vector <- sample(c(TRUE, FALSE), size = 10, replace = TRUE)
+print(logical_vector)
+
+# 1.3 matrix
+matrix_data <- sample(-50:50, size = 9, replace = TRUE)
+chernivtsi_matrix <- matrix(data = matrix_data, nrow = 3, ncol = 3, byrow = FALSE)
+row_names <- c("Area (sqkm)", "Population (k)", "Elevation (m)")
+col_names <- c("Historical_data", "Current_data", "Projection")
+dimnames(chernivtsi_matrix) <- list(row_names, col_names)
+print(chernivtsi_matrix)
+
+# 1.4 list
+chernivtsi_data_list <- list(
+  Name = city_name,
+  Avg_Temperature = chernivtsi_avg_temp,
+  UNESCO_Status = is_unesco_site_present,
+  Numeric_Stats = combined_numeric_vector,
+  Logic_Flags = logical_vector,
+  Matrix_Projections = chernivtsi_matrix
+)
+print(chernivtsi_data_list)
+
+# 1.5 factor
+infrastructure_data <- c("Medium", "High", "Low", "Medium", "High")
+infrastructure_factor <- factor(
+  infrastructure_data,
+  levels = c("Low", "Medium", "High"),
+  ordered = TRUE
+)
+print(infrastructure_factor)
+category_counts <- table(infrastructure_factor)
+print(category_counts)
+
+# 1.6 data frame
+Cities <- c("Chernivtsi", "Kyiv", "Lviv", "Odesa", "Kharkiv", "Dnipr")
+Populations_k <- as.integer(c(265, 2950, 720, 1017, 1430, 980)) 
+Area_sqkm <- c(153.3, 839.0, 182.0, 237.0, 350.0, 405.0)
+Is_Regional_Center <- c(TRUE, TRUE, TRUE, TRUE, TRUE, TRUE)
+Has_River <- c(TRUE, TRUE, TRUE, FALSE, TRUE, TRUE)
+cities_comparison_df <- data.frame(
+  City_Name = Cities,
+  Population_k = Populations_k,
+  Area_sqkm = Area_sqkm,
+  Is_Reg_Center = Is_Regional_Center,
+  Has_Major_River = Has_River
+)
+cities_comparison_df$Density_per_sqkm <- (cities_comparison_df$Population_k * 1000) / cities_comparison_df$Area_sqkm
+print("\nFinal Data Frame:")
+print(cities_comparison_df)
+print("\nStructure (str()):")
+str(cities_comparison_df)
+print("\nSummary (summary()):")
+summary(cities_comparison_df)
+
+# --- TASK 2: QUERYING AND SUBSETTING DATA ---
+cat("\n\n--- TASK 2: QUERYING AND SUBSETTING DATA ---\n")
+
+# 2.1. Querying Vectors
+
+# 2.1.1. sequence_vector
+cat("\n2.1.1. Querying Sequence vector:\n")
+print(sequence_vector[3])
+print(sequence_vector[2:5])
+print(sequence_vector[sequence_vector > 20])
+
+# 2.1.2. logical_vector
+cat("\n2.1.2. Querying Logical vector:\n")
+print(logical_vector[logical_vector])
+print(which(logical_vector))
+
+# 2.2. Querying Your “Universe” List
+cat("\n2.2. Querying List:\n")
+print(chernivtsi_data_list$Name)
+print(chernivtsi_data_list[["Matrix_Projections"]])
+print(chernivtsi_data_list$Numeric_Stats[2])
+
+# 2.3. Investigating Your Data Frame
+cat("\n2.3. Querying Data Frame:\n")
+print(head(cities_comparison_df, 3))
+print(cities_comparison_df[4, 1])
+print(cities_comparison_df$Has_Major_River)
+df_subset <- cities_comparison_df[cities_comparison_df$Population_k > 1000, ]
+print(df_subset)
+df_subset_2 <- cities_comparison_df[cities_comparison_df$City_Name %in% c("Kyiv", "Lviv"), ]
+print(df_subset_2)
+# 2.4. Handling “Corrupted” Data (NA)
+cat("\n2.4. Handling NA Data:\n")
+df_corrupted <- cities_comparison_df
+df_corrupted[2, 3] <- NA
+df_corrupted[5, 5] <- NA
+df_corrupted[6, 2] <- NA
+
+print(sum(is.na(df_corrupted)))
+print(colSums(is.na(df_corrupted)))
+print(mean(df_corrupted$Area_sqkm))
+print(mean(df_corrupted$Area_sqkm, na.rm = TRUE))
+
+df_clean <- na.omit(df_corrupted)
+print(df_clean)
+
+# 2.5. Bonus Challenge: which()
+cat("\n2.5. Bonus: which.max() and which.min():\n")
+highest_pop_index <- which.max(cities_comparison_df$Population_k)
+print(highest_pop_index)
+print(cities_comparison_df[highest_pop_index, ])
+```
