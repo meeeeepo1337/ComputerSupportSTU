@@ -1,0 +1,56 @@
+---
+title: "(cheese)"
+author: "Oleksandr Zinov"
+date: "11/21/2024"
+format:
+  html:
+    embed-resources: true
+editor: source
+---
+```{r setup, message=FALSE, warning=FALSE, include=FALSE}
+library(dplyr) 
+library(readr) 
+cheese_data <- read_csv("cheese.csv")
+```
+
+
+### Question 1: Which cheeses are produced in France?
+```{r}
+cheese_data %>% 
+  filter(country == "France") %>% 
+  select(cheese, milk, family)
+```
+
+### Question 2: What is the most popular milk type for cheese production?
+```{r}
+cheese_data %>% 
+  group_by(milk) %>% 
+  summarise(count = n()) %>% 
+  arrange(desc(count))
+```
+
+### Question 3: Which 5 cheeses appear last when sorted alphabetically?
+```{r}
+cheese_data %>% 
+  select(cheese, family) %>% 
+  arrange(desc(cheese)) %>% 
+  head(5)
+```
+
+### Question 4: Create a new column to identify cheeses from Canada.
+```{r}
+cheese_data %>% 
+  mutate(is_canadian = (country == "Canada")) %>% 
+  select(cheese, country, is_canadian) %>% 
+  filter(is_canadian == TRUE)
+```
+
+### Question 5: What is the most common cheese family made from cow milk?
+```{r}
+cheese_data %>% 
+  filter(milk == "cow") %>% 
+  group_by(family) %>% 
+  summarise(total = n()) %>% 
+  arrange(desc(total)) %>% 
+  head(5)
+```
