@@ -1,0 +1,94 @@
+---
+title: "(cheese)"
+author: "Oleksandr Zinov"
+date: "11/21/2024"
+format:
+  html:
+    embed-resources: true
+editor: source
+---
+
+
+```{r setup, message=FALSE, warning=FALSE}
+library(dplyr)
+library(readr)
+```
+
+# Task 4 – Building a Toolkit for the Cheese Dataset
+
+## 4.1 — Greeting Function
+
+```{r}
+welcome_to_my_universe <- function(user_name) {
+  cat("--------------------------------\n")
+  cat("Cheese Analysis Toolkit\n")
+  cat("Prepared by:", user_name, "\n")
+  cat("--------------------------------\n\n")
+}
+
+welcome_to_my_universe("Oleksandr Zinov")
+```
+
+## 4.2 — Loading Function
+
+```{r}
+load_and_inspect <- function(file_path) {
+  data <- read_csv(file_path, na = c("", "NA"))
+  
+  cat("--- Data Loaded Successfully ---\n")
+  print(glimpse(data))
+  cat("\n--- First 6 Rows ---\n")
+  print(head(data))
+  
+  return(data)
+}
+
+cheese_data <- load_and_inspect("cheese.csv")
+```
+
+## 4.3 — Query Function
+
+```{r}
+filter_by_country <- function(data, country_name) {
+  result <- data %>%
+    filter(country == country_name)
+  
+  return(result)
+}
+
+# Test the query function
+french_cheeses <- filter_by_country(cheese_data, "France")
+cat("\n--- First 10 Cheeses from France ---\n")
+print(head(french_cheeses, 10))
+```
+
+## 4.4 — Reporting Function
+
+```{r}
+generate_country_report <- function(data, country_name) {
+  
+  filtered <- data %>%
+    filter(country == country_name)
+  
+  # Clean 'fat_content' and convert to numeric
+  processed <- filtered %>%
+    mutate(fat_clean = gsub("[^0-9.-]", "", fat_content)) %>%
+    mutate(fat_clean = sub("^([0-9]+).*", "\\1", fat_clean)) %>%
+    mutate(fat_numeric = as.numeric(fat_clean))
+  
+  avg_fat <- mean(processed$fat_numeric, na.rm = TRUE)
+  max_fat <- max(processed$fat_numeric, na.rm = TRUE)
+  count_records <- nrow(filtered)
+  
+  cat("----------------------------------------\n")
+  cat("Report for Country:", country_name, "\n")
+  cat("Number of Cheeses:", count_records, "\n")
+  cat("Average Fat Content (%):", round(avg_fat, 2), "\n")
+  cat("Maximum Fat Content (%):", max_fat, "\n")
+  cat("----------------------------------------\n\n")
+}
+
+# Example reports
+generate_country_report(cheese_data, "France")
+generate_country_report(cheese_data, "Switzerland")
+```
