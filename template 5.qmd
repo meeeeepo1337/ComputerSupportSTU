@@ -1,0 +1,188 @@
+---
+title: "cheese"
+author: "Oleksandr Zinov"
+date: "12/09/2025"
+format:
+  html:
+    embed-resources: true
+editor: source
+
+---
+library(ggplot2)
+library(dplyr)
+library(readr) 
+
+
+```{r}
+#| label: setup-data-cleaning
+#| message: false
+#| warning: false
+
+# Load required packages
+library(tidyverse) # Includes ggplot2 and dplyr for data manipulation and visualization
+library(stringr)   # For string manipulation (e.g., counting flavors)
+
+# 1. Load the dataset
+cheese_df <- read.csv("cheese.csv", stringsAsFactors = FALSE)
+
+# Function to clean and average the fat content from strings (e.g., "40-46%" or "45%")
+clean_fat_content <- function(fat_str) {
+  if (is.na(fat_str) || fat_str == "") {
+    return(NA)
+  }
+  # Remove non-numeric characters except '-', '.'
+  cleaned <- sub("([0-9.-]+).*", "\\1", gsub("[^0-9.-]", "", fat_str))
+
+  if (grepl("-", cleaned)) {
+    # Handle ranges
+    parts <- as.numeric(unlist(strsplit(cleaned, "-")))
+    if (length(parts) == 2 && !any(is.na(parts))) {
+      return((parts[1] + parts[2]) / 2)
+    }
+  } else {
+    # Handle single values
+    num <- as.numeric(cleaned)
+    if (!is.na(num)) {
+      return(num)
+    }
+  }
+  return(NA)
+}
+
+# Apply cleaning and create two new numeric variables
+cheese_df <- cheese_df %>%
+  mutate(
+    # Numeric Variable 1: Average Fat Content
+    avg_fat_content = sapply(fat_content, clean_fat_content),
+    # Cap at 100% for realistic values
+    avg_fat_content = ifelse(avg_fat_content > 100, NA, avg_fat_content),
+    # Numeric Variable 2: Flavor Complexity (Count of flavor descriptors)
+    flavor_count = ifelse(is.na(flavor), 0, str_count(flavor, ",") + 1)
+  )
+
+# Filter out rows with NA for the primary numeric variable for clean plotting
+df_filtered <- cheese_df %>%
+  filter(!is.na(avg_fat_content))
+
+# Prepare data subsets for 5.3 and 5.4
+# Get top 4 milk types for 5.3
+top_milk_types <- df_filtered %>%
+  count(milk, sort = TRUE) %>%
+  slice_head(n = 4) %>%
+  pull(milk)
+
+df_milk_filtered <- df_filtered %>%
+  filter(milk %in% top_milk_types) %>%
+  mutate(milk = factor(milk, levels = top_milk_types))
+
+# Get top 5 countries for 5.4
+top_countries <- df_filtered %>%
+  count(country, sort = TRUE) %>%
+  slice_head(n = 5) %>%
+  pull(country)
+
+df_top_countries_filtered <- df_filtered %>%
+  filter(country %in% top_countries)
+
+print("First few rows of the cleaned data:")
+print(head(df_filtered[, c("cheese", "avg_fat_content", "flavor_count", "milk", "country")]))
+```
+
+## 5.1. The Quick Sketch (Base R Histogram)
+
+Chooses the `avg_fat_content` variable for a quick look at its distribution using the base R `hist()` function.
+
+```{r}
+#| label: quick-sketch
+#| fig-cap: "5.1. Base R Histogram of Average Fat Content"
+
+# Choose one numeric variable: avg_fat_content
+hist(df_filtered$avg_fat_content,
+     main = "Distribution of Average Fat Content in Cheeses", # Custom main title
+     xlab = "Average Fat Content (%)",                       # Custom xlab
+     ylab = "Frequency (Count of Cheeses)",
+     col = "lightblue",                                      # Custom bar col
+     border = "white")
+```
+
+## 5.2. The Relationship Map (ggplot2 Scatter Plot)
+
+Uses `ggplot2` to examine the correlation between `avg_fat_content` and `flavor_count` (flavor complexity).
+
+```{r}
+#| label: relationship-map
+#| fig-cap: "5.2. ggplot2 Scatter Plot: Fat Content vs. Flavor Complexity"
+#| message: false
+#| warning: false
+
+# Choose two numeric variables: avg_fat_content and flavor_count
+ggplot(data = df_filtered, aes(x = avg_fat_content, y = flavor_count)) +
+  geom_point(alpha = 0.6, size = 3, colour = "darkblue") +
+  geom_smooth(method = "lm", color = "gray") + # Add geom_smooth() for relationship
+  labs(title = "Relationship between Fat Content and Flavor Complexity in Cheeses",
+       x = "Average Fat Content (%)",
+       y = "Number of Flavor Descriptors (Complexity)",
+       color = "Legend Title (N/A)") + # Included for completeness, though no color mapping used
+  theme_minimal()
+```
+
+## 5.3. The Comparison (ggplot2 Boxplot)
+
+Compares the distribution of `avg_fat_content` (numeric) across the top 4 `milk` types (categorical).
+
+```{r}
+#| label: comparison-boxplot
+#| fig-cap: "5.3. ggplot2 Boxplot: Fat Content Comparison by Milk Type"
+#| message: false
+#| warning: false
+
+# X-axis: Categorical variable (milk), Y-axis: Numeric variable (avg_fat_content)
+ggplot(data = df_milk_filtered, aes(x = milk, y = avg_fat_content, fill = milk)) + # Bonus: use fill
+  geom_boxplot() +
+  labs(title = "Comparison of Average Fat Content by Milk Type (Top 4)",
+       x = "Milk Type",
+       y = "Average Fat Content (%)") +
+  theme_light() +
+  theme(legend.position = "none") # Hides legend if x-axis already shows categories
+```
+
+## 5.4. The “Deep Dive” (Faceting)
+
+A histogram of `avg_fat_content` split (`facet_wrap`) by the top 5 cheese-producing countries.
+
+```{r}
+#| label: deep-dive-facet
+#| fig-cap: "5.4. ggplot2 Faceted Histogram: Fat Content Distribution Across Top 5 Countries"
+
+# Create a histogram of avg_fat_content and split by country
+ggplot(data = df_top_countries_filtered, aes(x = avg_fat_content)) +
+  geom_histogram(bins = 15, fill = "coral", color = "black") +
+  facet_wrap(~ country, scales = "free_y") + # Split the plot by the category variable
+  labs(title = "Distribution of Average Fat Content across Top 5 Cheese-Producing Countries",
+       x = "Average Fat Content (%)",
+       y = "Count of Cheeses") +
+  theme_bw()
+```
+
+## 5.5. Final Step: Exporting (Saving Your Work)
+
+Choosing the Faceted Histogram (5.4) as the favourite plot and saving it to the project folder.
+
+```{r}
+#| label: export-plot
+#| eval: true
+#| include: false
+
+# Redefine the favourite plot (5.4) for export
+favorite_plot <- ggplot(data = df_top_countries_filtered, aes(x = avg_fat_content)) +
+  geom_histogram(bins = 15, fill = "coral", color = "black") +
+  facet_wrap(~ country, scales = "free_y") +
+  labs(title = "Distribution of Average Fat Content across Top 5 Cheese-Producing Countries",
+       x = "Average Fat Content (%)",
+       y = "Count of Cheeses") +
+  theme_bw()
+
+# Save the plot
+ggsave("my_universe_plot.png", plot = favorite_plot, width = 10, height = 7)
+```
+
